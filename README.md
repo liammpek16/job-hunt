@@ -100,6 +100,15 @@ has is skipped. Settings: `linkedin` in `config/search-profile.json`. Run it alo
 LinkedIn** in the dashboard. Requests are spaced ~1.2 s apart and a rate limit (HTTP 429) ends
 the run early; automated access is against LinkedIn's terms, so keep it personal-scale.
 
+**M3 (email + calendar, 2026-12-14)**, see `skills/mail/SKILL.md`: a daily Claude Code
+scheduled task (7:30am, "Job hunt email sync") reads job-search mail through the Gmail
+connector, classifies it (confirmation / rejection / screening / interview / assessment /
+offer / outreach), and hands it to `node skills/mail/mail.js apply`, which moves jobs forward
+with cause `email` (undoable, the email shown in History), adds applications the board didn't
+know about, ghosts applied jobs after 30 silent days, and parks anything ambiguous in the
+dashboard's **Email** review tray. Interviews with a time go on Google Calendar (no guests,
+no notifications) unless the invite is already there. Gmail stays read-only.
+
 Retired in M1: the Claude web-search, Adzuna and (key-based) LinkedIn sources, the title searcher, the
 static `dashboard.html`, relevance ranking, `data/jobs.json` and `Job_Applications.xlsx`
 (both migrated). Retired in M2: the Markdown customizer skill and the dashboard's keyword-report

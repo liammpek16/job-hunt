@@ -9,6 +9,8 @@
  *              paste-a-link intake with coverage %.
  *   Resume   per job: Generate (Claude rewrites bullets in a copy of the base .docx), check
  *            results, keyword coverage before/after, bullet diff, preview, Accept.
+ *   Email     the daily Gmail sync's last run, upcoming interviews, and its review tray
+ *             (emails it could not place: assign to a job or dismiss).
  *   Health bar last scan, the daily task, coverage.
  *
  * Local only (127.0.0.1). The Admin-Brain HUD button launches it via run-dashboard.ps1.
@@ -28,6 +30,7 @@ const { runLinkedInScan } = require('../../lib/linkedin-scan');
 const { intake, addCompany, intakeStats } = require('../../lib/intake');
 const tailor = require('../../lib/resume-tailor');
 const { discoverAndScan } = require('../scan/discover');
+const mail = require('../../lib/mail-sync');
 const { renderApp } = require('../../lib/webapp');
 
 const DEFAULT_PORT = 4188;
@@ -264,6 +267,11 @@ function createServer(opts = {}) {
       if (GET && p === '/api/resumes') { sendJson(res, 200, { resumes: listResumes() }); return; }
       if (GET && p === '/api/companies') { sendJson(res, 200, companiesPayload(db)); return; }
       if (GET && p === '/api/health') { sendJson(res, 200, await healthPayload(db, opts.getTask)); return; }
+      if (GET && p === '/api/mail') { sendJson(res, 200, { ...mail.mailStatus(db), pipeline: jobsPayload(db, profile(), 'pipeline').map((j) => ({ id: j.id, company: j.company, title: j.title, status: j.status })) }); return; }
+      if (POST && p === '/api/mail/resolve') {
+        const b = await readBody(req);
+        sendJson(res, 200, mail.resolveReview(db, String(b.messageId || ''), b.jobId ? String(b.jobId) : null)); return;
+      }
 
       if (POST && p === '/api/jobs/status') {
         const b = await readBody(req);
